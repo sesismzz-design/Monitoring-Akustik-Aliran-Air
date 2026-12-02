@@ -1,0 +1,128 @@
+{
+  "model_name": "Random Forest",
+  "n_estimators": 200,
+  "max_depth": null,
+  "feature_cols": [
+    "E_A6",
+    "E_D6",
+    "E_D5",
+    "E_D4",
+    "E_D3",
+    "E_D2",
+    "E_D1",
+    "entropi",
+    "kurtosis",
+    "CV_A6",
+    "CV_D6",
+    "CV_D5",
+    "CV_D4",
+    "CV_D3",
+    "CV_D2",
+    "CV_D1",
+    "zcr"
+  ],
+  "method": "dwt",
+  "feature_set": "lengkap",
+  "wavelet": "coif3",
+  "level": 6,
+  "rms_threshold": 0.005,
+  "sr": 16000,
+  "frame_sec": 1.0,
+  "hop_sec": 0.5,
+  "n_frame_latih": 3380,
+  "n_klip_latih": 395,
+  "waktu_latih_s": 0.85,
+  "dibuat": "2026-11-24 14:30",
+  "kelas_aliran": [
+    "pouring_water",
+    "toilet_flush"
+  ],
+  "kelas_bukan": [
+    "rain",
+    "wind",
+    "washing_machine",
+    "vacuum_cleaner",
+    "keyboard_typing",
+    "footsteps",
+    "clock_tick",
+    "engine"
+  ],
+  "cv_mean": {
+    "accuracy": 0.9060075492745234,
+    "precision": 0.7474986591965284,
+    "recall": 0.7739633532356036,
+    "f1": 0.7565619673640787,
+    "f1_smoothing": 0.7886530687710097,
+    "f1_klip": 0.851724619466555
+  },
+  "cv_std": {
+    "accuracy": 0.01730785604750318,
+    "precision": 0.0874953797305713,
+    "recall": 0.044634193695815845,
+    "f1": 0.036193038329416165,
+    "f1_smoothing": 0.022112127363846847,
+    "f1_klip": 0.04122671759901137
+  },
+  "cv_confusion": [
+    [
+      2570,
+      174
+    ],
+    [
+      144,
+      492
+    ]
+  ],
+  "cv_per_fold": [
+    {
+      "fold": 1,
+      "n_uji": 657,
+      "accuracy": 0.9254,
+      "precision": 0.8529,
+      "recall": 0.719,
+      "f1": 0.7803,
+      "f1_smoothing": 0.7873,
+      "f1_klip": 0.8
+    },
+    {
+      "fold": 2,
+      "n_uji": 686,
+      "accuracy": 0.8907,
+      "precision": 0.6358,
+      "recall": 0.8276,
+      "f1": 0.7191,
+      "f1_smoothing": 0.7871,
+      "f1_klip": 0.8571
+    },
+    {
+      "fold": 3,
+      "n_uji": 670,
+      "accuracy": 0.8955,
+      "precision": 0.7388,
+      "recall": 0.7388,
+      "f1": 0.7388,
+      "f1_smoothing": 0.7786,
+      "f1_klip": 0.8387
+    },
+    {
+      "fold": 4,
+      "n_uji": 680,
+      "accuracy": 0.8941,
+      "precision": 0.6966,
+      "recall": 0.7829,
+      "f1": 0.7372,
+      "f1_smoothing": 0.7653,
+      "f1_klip": 0.8485
+    },
+    {
+      "fold": 5,
+      "n_uji": 687,
+      "accuracy": 0.9243,
+      "precision": 0.8134,
+      "recall": 0.8015,
+      "f1": 0.8074,
+      "f1_smoothing": 0.8248,
+      "f1_klip": 0.9143
+    }
+  ]
+}

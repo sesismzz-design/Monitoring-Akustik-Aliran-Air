@@ -1,0 +1,11 @@
+Taruh rekaman sendiri di sini:
+  aliran/  -> rekaman saat keran dibuka (kecil, sedang, besar), shower, flush, dsb.
+  bukan/   -> rekaman saat keran ditutup: hening, orang bicara, TV, kipas, motor lewat, dsb.
+
+Saran perekaman:
+- Format WAV, mono, >= 16 kHz, 16 bit. Durasi 10-60 detik per file.
+- Satu file = satu sesi rekaman. Jangan memotong satu sesi menjadi banyak file
+  (agar potongan dari sesi yang sama tidak terpisah ke data latih & data uji).
+- Tempelkan HP / mikrofon / sensor piezo pada pipa dengan lakban, posisi tetap.
+- Usahakan jumlah file aliran dan bukan seimbang.
+Setelah menambah file: hapus folder results/cache, lalu latih ulang (dashboard atau scripts/run_experiments.py).

@@ -1,0 +1,26 @@
+Contoh audio diambil dari dataset ESC-50 (fold 5), di-resample ke 16 kHz.
+Sumber: K. J. Piczak, ESC: Dataset for Environmental Sound Classification, ACM MM 2015.
+Lisensi: Creative Commons Attribution-NonCommercial (CC BY-NC 3.0).
+
+contoh_pouring_water.wav         <- 5-205589-B-17.wav
+contoh_toilet_flush.wav          <- 5-156698-A-18.wav
+contoh_rain.wav                  <- 5-181766-A-10.wav
+contoh_footsteps.wav             <- 5-234263-A-25.wav
+contoh_water_drops.wav           <- 5-241846-A-15.wav
+
+skenario_rumah_50detik.wav = gabungan 10 klip berurutan (masing-masing 5 s):
+   0- 5 s : keyboard_typing  (5-205090-A-32.wav)
+   5-10 s : footsteps        (5-234855-A-25.wav)
+  10-15 s : pouring_water    (5-207781-A-17.wav)
+  15-20 s : pouring_water    (5-212730-A-17.wav)
+  20-25 s : pouring_water    (5-212734-A-17.wav)
+  25-30 s : clock_tick       (5-201194-A-38.wav)
+  30-35 s : wind             (5-117773-A-16.wav)
+  35-40 s : toilet_flush     (5-177034-A-18.wav)
+  40-45 s : toilet_flush     (5-182404-A-18.wav)
+  45-50 s : engine           (5-209992-A-44.wav)
+Harapan: aliran sekitar 10-25 s dan 35-45 s.
+
+Catatan: model akhir (models/model_aliran.joblib) dilatih memakai seluruh fold ESC-50, termasuk klip-klip
+di atas. Karena itu, file-file ini hanya untuk DEMO tampilan dashboard, bukan untuk mengukur kinerja.
+Kinerja yang sah dilihat dari hasil validasi silang 5-fold (halaman Latih & Uji Model).
