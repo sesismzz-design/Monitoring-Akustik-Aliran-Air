@@ -22,7 +22,7 @@ ALUR = [
     ("7", "Visualisasi & ekspor laporan"),
 ]
 
-WARNA_STATUS = {"hijau": "#16a34a", "biru": "#2563eb", "merah": "#dc2626"}
+WARNA_STATUS = {"hijau": "#0F9D8A", "biru": "#0284C7", "merah": "#DC2626"}
 
 
 @st.cache_resource(show_spinner=False)
@@ -53,16 +53,9 @@ def show(fig, **kw):
 
 
 def stepper(aktif: list[str]):
-    """Menampilkan alur 7 tahap; tahap pada `aktif` disorot."""
-    html = ['<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px 0">']
-    for no, nama in ALUR:
-        on = no in aktif
-        bg = "#2563eb" if on else "rgba(128,128,128,0.12)"
-        fg = "white" if on else "inherit"
-        html.append(f'<div style="background:{bg};color:{fg};padding:4px 10px;border-radius:14px;'
-                    f'font-size:0.78rem;white-space:nowrap">{no}. {nama}</div>')
-    html.append("</div>")
-    st.markdown("".join(html), unsafe_allow_html=True)
+    """Menampilkan alur 7 tahap; tahap pada `aktif` disorot (gaya ada di src/theme.py)."""
+    isi = "".join(f'<span class="{"on" if no in aktif else ""}">{no}. {nama}</span>' for no, nama in ALUR)
+    st.markdown(f'<div class="stp">{isi}</div>', unsafe_allow_html=True)
 
 
 def require_audio() -> dict:
@@ -106,12 +99,10 @@ def sidebar_status(container=None):
 
 
 def status_card(ringkasan: dict):
-    warna = WARNA_STATUS.get(ringkasan["warna"], "#2563eb")
+    warna = WARNA_STATUS.get(ringkasan["warna"], "#0284C7")
     ikon = {"hijau": "✅", "biru": "💧", "merah": "🚨"}.get(ringkasan["warna"], "💧")
+    pulse = " pulse" if ringkasan["warna"] in ("biru", "merah") else ""
     st.markdown(
-        f"""<div style="border-left:8px solid {warna};background:{warna}14;padding:14px 18px;
-        border-radius:8px;margin-bottom:10px">
-        <div style="font-size:0.8rem;opacity:0.75">INDIKATOR ALIRAN AKUSTIK</div>
-        <div style="font-size:1.6rem;font-weight:700;color:{warna}">{ikon} {ringkasan['status']}</div>
-        <div style="font-size:0.95rem">{ringkasan['pesan']}</div></div>""",
+        f'''<div class="stat{pulse}" style="--c:{warna}"><div class="k">INDIKATOR ALIRAN AKUSTIK</div>'''
+        f'''<div class="v">{ikon} {ringkasan['status']}</div><div class="m">{ringkasan['pesan']}</div></div>''',
         unsafe_allow_html=True)

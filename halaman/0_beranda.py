@@ -4,11 +4,13 @@ import json
 import streamlit as st
 
 import config
-from src import dataset, ui
+from src import dataset, theme, ui
 
-st.title("💧 Monitoring Akustik Aliran Air")
-st.markdown("**Pengenalan Suara Air Mengalir untuk Monitoring Akustik** · "
-            "SOAL RPL 26.18 · Matematika 3 · D4 Teknik Elektronika")
+theme.hero("💧 Monitoring Akustik", "Aliran Air",
+           "Pengenalan suara air mengalir dengan wavelet dan Random Forest. Sensor ditempel di luar pipa, "
+           "sistem mendengar apakah air sedang mengalir dan berapa lama.",
+           "SOAL RPL 26.18 · MATEMATIKA 3 · D4 TEKNIK ELEKTRONIKA",
+           ["DWT coif3 · 6 level", "17 fitur", "Random Forest 200 pohon", "F1 per klip 0,85"])
 ui.stepper([n for n, _ in ui.ALUR])
 
 c1, c2 = st.columns([3, 2])

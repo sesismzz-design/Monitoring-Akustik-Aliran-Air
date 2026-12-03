@@ -18,7 +18,9 @@ import streamlit as st  # noqa: E402
 
 st.set_page_config(page_title="Monitoring Akustik Aliran Air", page_icon="💧", layout="wide")
 
-from src import ui  # noqa: E402
+from src import theme, ui  # noqa: E402
+
+theme.apply()
 
 pages = {
     "Beranda": [st.Page("halaman/0_beranda.py", title="Beranda", icon="🏠", default=True)],

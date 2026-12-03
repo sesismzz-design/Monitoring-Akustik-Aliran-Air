@@ -17,12 +17,21 @@ import pandas as pd
 import config
 from src import features
 
-BIRU = "#2563eb"
-ORANYE = "#ea580c"
-ABU = "#9ca3af"
-HIJAU = "#16a34a"
+from matplotlib.colors import LinearSegmentedColormap
+
+BIRU = "#0284C7"       # biru air
+TOSCA = "#14B8A6"
+ORANYE = "#F97316"     # aksen kontras (ambang, ALIRAN)
+ABU = "#94A9B5"
+HIJAU = "#0F9D8A"
+PALET = ["#0284C7", "#14B8A6", "#0B3C5D", "#5EEAD4", "#38BDF8", "#0E7490", "#7DD3FC", "#115E59", "#F97316", "#64748B"]
+CMAP_AIR = LinearSegmentedColormap.from_list("air", ["#F0FBFD", "#9ADCE6", "#14B8A6", "#0284C7", "#0B3C5D"])
+CMAP_SPEK = LinearSegmentedColormap.from_list("spek_air", ["#031B2B", "#0B4F6C", "#0891B2", "#2DD4BF", "#E6FFFA"])
 plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False,
-                     "axes.grid": True, "grid.alpha": 0.25, "font.size": 9})
+                     "axes.grid": True, "grid.alpha": 0.25, "grid.color": "#7FB7C6", "font.size": 9,
+                     "axes.edgecolor": "#7FB7C6", "axes.labelcolor": "#0B2A3C", "text.color": "#0B2A3C",
+                     "xtick.color": "#35687F", "ytick.color": "#35687F",
+                     "axes.prop_cycle": plt.cycler(color=PALET)})
 
 
 def fig_to_png(fig) -> bytes:
@@ -84,7 +93,7 @@ def spectrum(y, sr):
 def spectrogram(y, sr):
     f, t, S = features.spectrogram(y, sr)
     fig, ax = plt.subplots(figsize=(10, 3.2))
-    m = ax.pcolormesh(t, f, S, shading="auto", cmap="magma", vmin=-80, vmax=0)
+    m = ax.pcolormesh(t, f, S, shading="auto", cmap=CMAP_SPEK, vmin=-80, vmax=0)
     ax.set_xlabel("Waktu (s)"); ax.set_ylabel("Frekuensi (Hz)"); ax.set_title("Spektrogram (STFT)")
     ax.grid(False)
     fig.colorbar(m, ax=ax, label="dB")
@@ -130,10 +139,10 @@ def class_fingerprint(df_feat: pd.DataFrame, level=config.DWT_LEVEL):
     g = g.loc[order]
     fig, ax = plt.subplots(figsize=(10, 3.6))
     x = np.arange(len(cols)); w = 0.8 / len(g)
-    cmap = plt.get_cmap("tab10")
+    cmap = lambda i: PALET[i % len(PALET)]
     for i, (k, row) in enumerate(g.iterrows()):
         ax.bar(x + i * w, row.values, w, label=k + (" (ALIRAN)" if k in aliran else ""),
-               color=cmap(i % 10), edgecolor="k" if k in aliran else "none", lw=0.8)
+               color=cmap(i), edgecolor="k" if k in aliran else "none", lw=0.8)
     ax.set_xticks(x + 0.4 - w / 2); ax.set_xticklabels(features.band_names(level))
     ax.set_ylabel("Energi relatif rata-rata (%)"); ax.set_title("Sidik jari energi DWT per kelas")
     ax.legend(fontsize=7, ncol=2)
@@ -144,7 +153,7 @@ def class_fingerprint(df_feat: pd.DataFrame, level=config.DWT_LEVEL):
 def confusion(cm, title="Confusion matrix (gabungan 5 fold)"):
     cm = np.asarray(cm)
     fig, ax = plt.subplots(figsize=(4.2, 3.6))
-    ax.imshow(cm, cmap="Blues"); ax.grid(False)
+    ax.imshow(cm, cmap=CMAP_AIR); ax.grid(False)
     lab = [config.LABEL_NAMES[0], config.LABEL_NAMES[1]]
     ax.set_xticks([0, 1]); ax.set_xticklabels(lab); ax.set_yticks([0, 1]); ax.set_yticklabels(lab)
     ax.set_xlabel("Prediksi"); ax.set_ylabel("Label asli"); ax.set_title(title, fontsize=9)
@@ -184,7 +193,7 @@ def probability_timeline(res, threshold):
 def grid_heatmap(grid: pd.DataFrame):
     pv = grid.pivot(index="wavelet", columns="level", values="F1_mean")
     fig, ax = plt.subplots(figsize=(5.5, 3.2))
-    m = ax.imshow(pv.values, cmap="viridis"); ax.grid(False)
+    m = ax.imshow(pv.values, cmap=CMAP_AIR); ax.grid(False)
     ax.set_xticks(range(len(pv.columns))); ax.set_xticklabels(pv.columns)
     ax.set_yticks(range(len(pv.index))); ax.set_yticklabels(pv.index)
     ax.set_xlabel("Level DWT"); ax.set_ylabel("Wavelet"); ax.set_title("F1 kelas ALIRAN (5-fold CV)")
@@ -193,7 +202,7 @@ def grid_heatmap(grid: pd.DataFrame):
             v = pv.values[i, j]
             mid = (np.nanmin(pv.values) + np.nanmax(pv.values)) / 2
             ax.text(j, i, f"{v:.3f}", ha="center", va="center", fontsize=8,
-                    color="black" if v > mid else "white")
+                    color="white" if v > mid else "#0B2A3C")
     fig.colorbar(m, ax=ax)
     fig.tight_layout()
     return fig
