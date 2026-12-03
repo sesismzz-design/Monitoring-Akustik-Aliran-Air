@@ -13,8 +13,49 @@ tab_latih, tab_eks, tab_aktif = st.tabs(["Latih & validasi silang", "Eksperimen 
 # ---------------------------------------------------------------------------
 with tab_latih:
     if not dataset.esc50_available() and dataset.own_recordings().empty:
-        st.warning("Data latih belum tersedia. Unduh ESC-50 dengan `python scripts/download_esc50.py` "
-                   "atau letakkan rekaman sendiri di `data/rekaman_sendiri/aliran` dan `.../bukan`.")
+        # Mode tampilan (mis. di Streamlit Cloud): dataset ESC-50 tidak disertakan di repo,
+        # jadi tampilkan hasil pelatihan yang tersimpan dari pelatihan lokal.
+        import json
+        f_ring = config.RESULTS_DIR / "ringkasan_eksperimen.json"
+        if f_ring.exists():
+            r = json.loads(f_ring.read_text(encoding="utf-8"))
+            st.info("Dataset ESC-50 (~600 MB) tidak disertakan di versi web ini, sehingga tombol pelatihan "
+                    "tidak aktif. Di bawah ini adalah **hasil pelatihan tersimpan** (5-fold CV) dari "
+                    "pelatihan lokal. Untuk melatih ulang, jalankan dashboard di komputer sendiri "
+                    "setelah `python scripts/download_esc50.py`.")
+            m, s = r["cv_mean"], r["cv_std"]
+            st.subheader(f"Hasil tersimpan: Random Forest · DWT {r['terbaik']['wavelet']} "
+                         f"L{r['terbaik']['level']} · fitur lengkap")
+            k = st.columns(6)
+            k[0].metric("Accuracy", f"{m['accuracy']:.3f}", help="Hati-hati: data tak seimbang")
+            k[1].metric("Precision ALIRAN", f"{m['precision']:.3f}")
+            k[2].metric("Recall ALIRAN", f"{m['recall']:.3f}")
+            k[3].metric("F1 ALIRAN", f"{m['f1']:.3f} ± {s['f1']:.2f}", help="rata-rata ± simpangan baku 5 fold")
+            k[4].metric("F1 + smoothing", f"{m['f1_smoothing']:.3f}")
+            k[5].metric("F1 per klip", f"{m['f1_klip']:.3f}")
+            st.caption(f"{r['n_frame']} frame non-hening dari {r['n_klip']} klip "
+                       f"({r['n_frame_aliran']} frame ALIRAN). Model 'malas' yang selalu menjawab BUKAN "
+                       f"sudah memperoleh accuracy {r['baseline_selalu_bukan']:.3f}, sehingga patokan utama "
+                       "adalah F1/recall/precision kelas ALIRAN.")
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                ui.show(plots.confusion(r["confusion_frame"], "Per frame"))
+            with c2:
+                ui.show(plots.confusion(r["confusion_smoothing"], "Per frame + smoothing"))
+            with c3:
+                ui.show(plots.confusion(r["confusion_klip"], "Per klip (5 s)"))
+            imp = pd.Series(r["feature_importance"]).sort_values(ascending=False)
+            cA, cB = st.columns([3, 2])
+            with cA:
+                if (config.RESULTS_DIR / "sidik_jari_energi.png").exists():
+                    st.image(str(config.RESULTS_DIR / "sidik_jari_energi.png"),
+                             caption="Sidik jari energi per kelas")
+            with cB:
+                st.markdown("**Fitur terpenting (Random Forest)**")
+                st.bar_chart(imp.head(10))
+        else:
+            st.warning("Data latih belum tersedia. Unduh ESC-50 dengan `python scripts/download_esc50.py` "
+                       "atau letakkan rekaman sendiri di `data/rekaman_sendiri/aliran` dan `.../bukan`.")
     else:
         items = dataset.all_items()
         with st.expander(f"Data latih: {len(items)} klip", expanded=False):
