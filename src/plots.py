@@ -206,3 +206,24 @@ def grid_heatmap(grid: pd.DataFrame):
     fig.colorbar(m, ax=ax)
     fig.tight_layout()
     return fig
+
+
+def usage_timeline(events, durasi_total: float):
+    """Timeline pemakaian air: tiap kejadian aliran digambar sebagai balok pada sumbu waktu rekaman."""
+    from matplotlib.ticker import FuncFormatter
+    fig, ax = plt.subplots(figsize=(10, 1.9))
+    ax.barh(0, durasi_total, left=0, height=0.5, color="#E3F5F8", edgecolor="#BFE6EE", lw=0.8)
+    for i, e in enumerate(events, 1):
+        ax.barh(0, e["durasi_s"], left=e["mulai_s"], height=0.5, color=BIRU, edgecolor="white", lw=0.8)
+        ax.text(e["mulai_s"] + e["durasi_s"] / 2, 0.42, f"{i}", ha="center", va="bottom", fontsize=8,
+                color="#0B3C5D", fontweight="bold")
+        if e["durasi_s"] >= durasi_total * 0.06:
+            ax.text(e["mulai_s"] + e["durasi_s"] / 2, 0, f"{e['durasi_s']:.0f} s", ha="center", va="center",
+                    fontsize=7, color="white")
+    ax.set_xlim(0, max(durasi_total, 1)); ax.set_ylim(-0.5, 0.95); ax.set_yticks([])
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{int(v // 60):02d}:{int(v % 60):02d}"))
+    ax.set_xlabel("Waktu dalam rekaman (menit:detik)"); ax.grid(axis="y", visible=False)
+    ax.spines["left"].set_visible(False)
+    ax.set_title("Timeline pemakaian air (balok biru = air mengalir)", fontsize=9)
+    fig.tight_layout()
+    return fig

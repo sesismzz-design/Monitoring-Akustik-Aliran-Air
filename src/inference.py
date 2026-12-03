@@ -31,6 +31,20 @@ def moving_average(p: np.ndarray, w: int) -> np.ndarray:
     return np.convolve(pp, k, mode="valid")
 
 
+def fmt_durasi(detik: float) -> str:
+    """23.0 -> '23 detik'; 260 -> '4 menit 20 detik'; 120 -> '2 menit'."""
+    m, s = divmod(int(round(detik)), 60)
+    if m == 0:
+        return f"{s} detik"
+    return f"{m} menit" if s == 0 else f"{m} menit {s} detik"
+
+
+def fmt_waktu(detik: float) -> str:
+    """Posisi waktu dalam rekaman: 75.4 -> '01:15'."""
+    m, s = divmod(int(detik), 60)
+    return f"{m:02d}:{s:02d}"
+
+
 def find_events(pred: np.ndarray, starts: np.ndarray, frame_sec: float,
                 min_event: float = config.MIN_EVENT_SEC) -> list[dict]:
     """Gabungkan frame ALIRAN berurutan menjadi kejadian [mulai, selesai]."""
@@ -86,7 +100,7 @@ def analyze(y: np.ndarray, sr: int, bundle: dict,
                  "lupa ditutup atau kebocoran.")
     else:
         status, warna = "ALIRAN TERDETEKSI", "biru"
-        pesan = f"Terdeteksi {len(events)} kejadian aliran, total {durasi_aliran:.1f} s."
+        pesan = f"Air mengalir {len(events)} kali, total {fmt_durasi(durasi_aliran)}."
 
     tabel = pd.DataFrame({
         "frame": np.arange(len(frames)),
@@ -104,6 +118,7 @@ def analyze(y: np.ndarray, sr: int, bundle: dict,
         "status": status, "warna": warna, "pesan": pesan,
         "durasi_rekaman_s": round(durasi_total, 2),
         "durasi_aliran_s": round(durasi_aliran, 2),
+        "durasi_aliran_teks": fmt_durasi(durasi_aliran),
         "persen_aliran": round(100 * durasi_aliran / durasi_total, 1) if durasi_total else 0.0,
         "jumlah_kejadian": len(events),
         "kejadian_terpanjang_s": round(terpanjang, 2),

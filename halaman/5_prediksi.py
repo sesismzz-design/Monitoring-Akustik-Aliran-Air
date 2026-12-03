@@ -25,15 +25,28 @@ r = res["ringkasan"]
 st.session_state["hasil"] = res
 
 ui.status_card(r)
-k = st.columns(6)
+k = st.columns(3)
 k[0].metric("Durasi rekaman", f"{r['durasi_rekaman_s']:.1f} s")
 k[1].metric("Durasi aliran", f"{r['durasi_aliran_s']:.1f} s ({r['persen_aliran']:.0f}%)")
 k[2].metric("Kejadian aliran", r["jumlah_kejadian"])
-k[3].metric("Terpanjang", f"{r['kejadian_terpanjang_s']:.1f} s")
-k[4].metric("Keyakinan rata-rata", f"{r['keyakinan_rata2']:.2f}")
-k[5].metric("Estimasi volume*", f"{r['estimasi_volume_l']:.2f} L")
+k2 = st.columns(3)
+k2[0].metric("Terpanjang", f"{r['kejadian_terpanjang_s']:.1f} s")
+k2[1].metric("Keyakinan rata-rata", f"{r['keyakinan_rata2']:.2f}")
+k2[2].metric("Estimasi volume*", f"{r['estimasi_volume_l']:.2f} L")
 st.caption(f"*Indikatif: durasi aliran × asumsi debit {debit} L/menit. Sistem tidak mengukur debit secara langsung. "
            f"Label asli (jika diketahui): **{a.get('label_asli') or '-'}**")
+
+st.subheader("Timeline pemakaian air")
+if res["events"]:
+    st.markdown(f"**Air mengalir {r['jumlah_kejadian']} kali, total {r['durasi_aliran_teks']}** "
+                f"dari rekaman {inference.fmt_durasi(r['durasi_rekaman_s'])} "
+                f"(estimasi {r['estimasi_volume_l']:.2f} L, indikatif).")
+    ui.show(plots.usage_timeline(res["events"], r["durasi_rekaman_s"]))
+    for i, e in enumerate(res["events"], 1):
+        st.markdown(f"{i}. **{inference.fmt_waktu(e['mulai_s'])} – {inference.fmt_waktu(e['selesai_s'])}**: "
+                    f"air mengalir selama {inference.fmt_durasi(e['durasi_s'])}")
+else:
+    st.write("Tidak ada air mengalir pada rekaman ini.")
 
 warna = []
 for p_, h in zip(res["pred"], res["silent"]):
