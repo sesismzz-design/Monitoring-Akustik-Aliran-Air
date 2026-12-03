@@ -141,3 +141,25 @@ def web_feature_table(feature_set: str = "lengkap") -> pd.DataFrame:
     if feature_set == "dasar":
         df = df.drop(columns=[c for c in df.columns if c.startswith("CV_") or c == "zcr"])
     return df
+
+
+# ---------------------------------------------------------------------------
+# Mode web: klip contoh ESC-50 (subset kecil yang ikut di repo)
+# ---------------------------------------------------------------------------
+WEB_CLIPS_DIR = config.DATA_DIR / "klip_web"
+WEB_CLIPS_META = WEB_CLIPS_DIR / "meta.csv"
+WEB_CLIPS_AUDIO = WEB_CLIPS_DIR / "audio"
+
+
+def web_clips_available() -> bool:
+    return WEB_CLIPS_META.exists() and WEB_CLIPS_AUDIO.exists()
+
+
+def clip_library():
+    """(tabel meta, folder audio, apakah_versi_web) untuk pilihan 'Klip dari dataset ESC-50'.
+    Memakai ESC-50 penuh bila ada; bila tidak, subset kecil di data/klip_web; bila tidak ada keduanya, None."""
+    if esc50_available():
+        return pd.read_csv(config.ESC50_META), config.ESC50_AUDIO, False
+    if web_clips_available():
+        return pd.read_csv(WEB_CLIPS_META), WEB_CLIPS_AUDIO, True
+    return None

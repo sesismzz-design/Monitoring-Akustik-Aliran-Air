@@ -9,7 +9,8 @@ st.title("📥 Unggah & Validasi Audio")
 ui.stepper(["1", "2"])
 
 sumber_opsi = ["Unggah file WAV", "Contoh audio bawaan"]
-if dataset.esc50_available():
+PUSTAKA = dataset.clip_library()
+if PUSTAKA is not None:
     sumber_opsi.append("Klip dari dataset ESC-50")
 sumber = st.radio("Sumber audio", sumber_opsi, horizontal=True)
 
@@ -33,14 +34,18 @@ elif sumber == "Contoh audio bawaan":
             label_asli = "BUKAN ALIRAN"
         st.caption("Contoh diambil dari ESC-50 (CC BY-NC). Lihat data/contoh_audio/KETERANGAN.txt.")
 else:
-    meta = pd.read_csv(config.ESC50_META)
+    meta, audio_dir, versi_web = PUSTAKA
+    if versi_web:
+        st.caption("Versi web memuat 50 klip contoh ESC-50 (1 klip per fold untuk tiap kelas); "
+                   "kumpulan lengkap 2.000 klip ada di versi lokal. Klip ini ikut dipakai saat melatih model, "
+                   "jadi hanya untuk peragaan.")
     c1, c2, c3 = st.columns([2, 1, 3])
-    kat = c1.selectbox("Kategori", sorted(meta["category"].unique()),
-                       index=sorted(meta["category"].unique()).index("pouring_water"))
+    kats = sorted(meta["category"].unique())
+    kat = c1.selectbox("Kategori", kats, index=kats.index("pouring_water") if "pouring_water" in kats else 0)
     fold = c2.selectbox("Fold", [1, 2, 3, 4, 5], index=4)
     pilihan = meta[(meta["category"] == kat) & (meta["fold"] == fold)]["filename"].tolist()
     f = c3.selectbox("File", pilihan)
-    raw, nama = (config.ESC50_AUDIO / f).read_bytes(), f
+    raw, nama = (audio_dir / f).read_bytes(), f
     label_asli = ("ALIRAN" if kat in config.KELAS_ALIRAN else
                   "BUKAN ALIRAN" if kat in config.KELAS_BUKAN else f"(di luar subset: {kat})")
 
