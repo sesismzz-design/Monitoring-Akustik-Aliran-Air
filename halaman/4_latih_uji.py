@@ -12,7 +12,8 @@ tab_latih, tab_eks, tab_aktif = st.tabs(["Latih & validasi silang", "Eksperimen 
 
 # ---------------------------------------------------------------------------
 with tab_latih:
-    if not dataset.esc50_available() and dataset.own_recordings().empty:
+    WEB = not dataset.esc50_available() and dataset.own_recordings().empty and dataset.web_features_available()
+    if not dataset.esc50_available() and dataset.own_recordings().empty and not WEB:
         # Mode tampilan (mis. di Streamlit Cloud): dataset ESC-50 tidak disertakan di repo,
         # jadi tampilkan hasil pelatihan yang tersimpan dari pelatihan lokal.
         import json
@@ -57,15 +58,20 @@ with tab_latih:
             st.warning("Data latih belum tersedia. Unduh ESC-50 dengan `python scripts/download_esc50.py` "
                        "atau letakkan rekaman sendiri di `data/rekaman_sendiri/aliran` dan `.../bukan`.")
     else:
-        items = dataset.all_items()
+        if WEB:
+            st.info("Versi web memakai **tabel fitur tersimpan** (ekstraksi DWT coif3 level 6 dari audio ESC-50 "
+                    "yang dilakukan di komputer lokal), karena audio ESC-50 (~600 MB) tidak disertakan. "
+                    "Validasi silang 5-fold dan pelatihan model di bawah dijalankan sungguhan pada tabel itu. "
+                    "Wavelet dan level dikunci; pilihan lain tersedia di versi lokal.")
+        items = dataset.web_item_list() if WEB else dataset.all_items()
         with st.expander(f"Data latih: {len(items)} klip", expanded=False):
             ringkas = items.groupby(["sumber", "category", "label"]).size().reset_index(name="jumlah_klip")
             ringkas["label"] = ringkas["label"].map(config.LABEL_NAMES)
             st.dataframe(ringkas, hide_index=True, width="stretch")
 
         c1, c2, c3 = st.columns(3)
-        wl = c1.selectbox("Wavelet", config.WAVELET_CHOICES, index=config.WAVELET_CHOICES.index(config.WAVELET))
-        lv = c2.selectbox("Level DWT", config.LEVEL_CHOICES, index=config.LEVEL_CHOICES.index(config.DWT_LEVEL))
+        wl = c1.selectbox("Wavelet", config.WAVELET_CHOICES, index=config.WAVELET_CHOICES.index(config.WAVELET), disabled=WEB)
+        lv = c2.selectbox("Level DWT", config.LEVEL_CHOICES, index=config.LEVEL_CHOICES.index(config.DWT_LEVEL), disabled=WEB)
         fset = c3.selectbox("Set fitur", ["lengkap", "dasar"],
                             help="dasar = energi relatif + entropi + kurtosis; lengkap = dasar + CV energi pita + ZCR")
         c4, c5, c6 = st.columns(3)
@@ -78,8 +84,11 @@ with tab_latih:
 
         if st.button("▶️ Ekstrak fitur + validasi silang 5-fold", type="primary"):
             bar = st.progress(0.0, "Ekstraksi fitur ...")
-            df = dataset.cached_feature_table("dwt", wl, lv, feature_set=fset,
-                                              progress=lambda i, n: bar.progress(i / n, f"Ekstraksi fitur klip {i}/{n}"))
+            if WEB:
+                df = dataset.web_feature_table(fset)
+            else:
+                df = dataset.cached_feature_table("dwt", wl, lv, feature_set=fset,
+                                                  progress=lambda i, n: bar.progress(i / n, f"Ekstraksi fitur klip {i}/{n}"))
             bar.progress(0.0, "Validasi silang ...")
             cv = modeling.cross_validate(df, mname, n_est, depth,
                                          progress=lambda i, n: bar.progress(i / n, f"Fold {i}/{n}"))
@@ -130,7 +139,7 @@ with tab_latih:
             if cS1.button("✅ Pakai sebagai model aktif (sesi ini)"):
                 st.session_state["bundle"] = tmp
                 st.success("Model aktif diganti untuk sesi ini.")
-            if cS2.button("💾 Simpan ke models/model_aliran.joblib"):
+            if not WEB and cS2.button("💾 Simpan ke models/model_aliran.joblib"):
                 modeling.save_bundle(tmp)
                 st.session_state["bundle"] = tmp
                 st.cache_resource.clear()

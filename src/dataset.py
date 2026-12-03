@@ -116,3 +116,28 @@ def cached_feature_table(method="dwt", wavelet=config.WAVELET, level=config.DWT_
 def feature_columns(df: pd.DataFrame) -> list[str]:
     return [c for c in df.columns
             if c.startswith(("E_", "CV_")) or c in ("entropi", "kurtosis", "zcr")]
+
+
+# ---------------------------------------------------------------------------
+# Mode web: tabel fitur tersimpan (tanpa audio ESC-50)
+# ---------------------------------------------------------------------------
+WEB_DIR = config.DATA_DIR / "fitur_web"
+WEB_FEATURES = WEB_DIR / "fitur_dwt_coif3_L6_lengkap.csv.gz"
+WEB_ITEMS = WEB_DIR / "daftar_klip.csv"
+
+
+def web_features_available() -> bool:
+    return WEB_FEATURES.exists() and WEB_ITEMS.exists()
+
+
+def web_item_list() -> pd.DataFrame:
+    """Daftar klip (tanpa audio) untuk ringkasan data latih di versi web."""
+    return pd.read_csv(WEB_ITEMS)
+
+
+def web_feature_table(feature_set: str = "lengkap") -> pd.DataFrame:
+    """Tabel fitur hasil ekstraksi lokal (DWT coif3 level 6). 'dasar' = tanpa CV energi pita dan ZCR."""
+    df = pd.read_csv(WEB_FEATURES, float_precision="round_trip")
+    if feature_set == "dasar":
+        df = df.drop(columns=[c for c in df.columns if c.startswith("CV_") or c == "zcr"])
+    return df

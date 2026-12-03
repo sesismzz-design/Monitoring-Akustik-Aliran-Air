@@ -42,6 +42,9 @@ with c2:
     st.subheader("Status")
     if dataset.esc50_available():
         st.success("Dataset ESC-50 ditemukan di `data/ESC-50`.")
+    elif dataset.web_features_available():
+        st.info("Versi web: audio ESC-50 tidak disertakan (~600 MB). Halaman Latih & Uji memakai tabel fitur "
+                "tersimpan dari ekstraksi lokal, dan prediksi memakai model bawaan.")
     else:
         st.warning("Dataset ESC-50 belum ada. Prediksi tetap bisa memakai model bawaan. "
                    "Untuk melatih ulang jalankan `python scripts/download_esc50.py`.")
